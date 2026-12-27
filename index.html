@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>My Trading App</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#1a2940;--text:#edf3ff;--muted:#9aabc4;--line:#2b3b55;--green:#24c78a;--red:#ff6878;--blue:#73a9ff;--gold:#f4c76b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:20px 16px 14px;background:linear-gradient(135deg,#14243b,#101827);border-bottom:1px solid var(--line)}
+h1{font-size:22px;margin:0 0 4px}header p{margin:0;color:var(--muted);font-size:13px}
+main{max-width:760px;margin:auto;padding:14px 12px 90px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:12px}
+.label{color:var(--muted);font-size:12px}.value{font-size:23px;font-weight:750;margin-top:5px}.green{color:var(--green)}.red{color:var(--red)}
+h2{font-size:16px;margin:0 0 12px}.muted{color:var(--muted);font-size:12px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:#0d1727;border-top:1px solid var(--line);padding:8px;gap:6px;z-index:5}
+nav button{flex:1;max-width:150px;background:transparent;color:var(--muted);border:0;padding:9px 3px;border-radius:10px;font-size:12px}
+nav button.active{background:var(--panel2);color:var(--text)}
+.tab{display:none}.tab.active{display:block}
+input,select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:#0d1727;color:var(--text);margin:5px 0 10px;font-size:14px}
+button.primary{background:#3979df;color:white;border:0;border-radius:10px;padding:12px 14px;font-weight:700;width:100%;margin-top:5px}
+button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px 12px}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.trade{padding:10px 0;border-bottom:1px solid var(--line)}.trade:last-child{border:0}
+.pill{display:inline-block;padding:3px 8px;border-radius:30px;background:var(--panel2);font-size:11px;color:var(--muted)}
+.level{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}
+.zone{background:rgba(36,199,138,.10);border:1px solid rgba(36,199,138,.35);border-radius:10px;padding:10px;margin-top:8px}
+.note{font-size:12px;color:var(--muted);line-height:1.5}
+canvas{width:100%;height:145px;background:#0d1727;border-radius:10px;margin-top:10px}
+.empty{color:var(--muted);font-size:13px;padding:8px 0}
+</style>
+</head>
+<body>
+<header><h1>My Trading App</h1><p>Personal paper trading • Demo version • No live orders</p></header>
+<main>
+<section id="home" class="tab active">
+ <div class="grid">
+  <div class="card"><div class="label">Virtual Balance</div><div class="value" id="balance">₹2,00,000</div></div>
+  <div class="card"><div class="label">Net Realised P&amp;L</div><div class="value" id="pnl">₹0</div></div>
+  <div class="card"><div class="label">Total Trades</div><div class="value" id="count">0</div></div>
+  <div class="card"><div class="label">Win Rate</div><div class="value" id="winrate">0%</div></div>
+ </div>
+ <div class="card"><h2>Quick start</h2><p class="note">यह पहला demo version है। इसमें आप अपने trades manually दर्ज करके virtual balance और P&amp;L देख सकते हैं। अभी live market data या automatic signal नहीं जुड़ा है।</p>
+ <button class="primary" onclick="showTab('trade')">नया Paper Trade जोड़ें</button></div>
+ <div class="card"><h2>आपकी Strategy Checklist</h2>
+  <div class="level"><span>5m + 15m + 1h Support/Resistance</span><span class="pill">Planned</span></div>
+  <div class="level"><span>Fibonacci 38.2 / 50 / 61.8</span><span class="pill">Planned</span></div>
+  <div class="level"><span>Golden Zone 50%–61.8%</span><span class="pill">Planned</span></div>
+  <div class="level"><span>EMA 20/50 • VWAP • RSI 14 • ADX 14</span><span class="pill">Planned</span></div>
+  <div class="level"><span>Entry • SL • Target 1/2/3 alerts</span><span class="pill">Planned</span></div>
+ </div>
+</section>
+<section id="trade" class="tab">
+ <div class="card"><h2>नया Paper Trade</h2>
+ <label class="label">Instrument</label><select id="instrument"><option>NIFTY 50</option><option>BANK NIFTY</option><option>SENSEX</option><option>Stock</option></select>
+ <div class="row"><div><label class="label">Trade Type</label><select id="side"><option>BUY CE</option><option>BUY PE</option><option>Equity Buy</option><option>Equity Sell</option></select></div><div><label class="label">Quantity</label><input id="qty" type="number" min="1" value="1"></div></div>
+ <div class="row"><div><label class="label">Entry Price (₹)</label><input id="entry" type="number" min="0" step="0.05" placeholder="उदा. 120"></div><div><label class="label">Exit Price (₹)</label><input id="exit" type="number" min="0" step="0.05" placeholder="खाली छोड़ें तो Open"></div></div>
+ <div class="row"><div><label class="label">Stop Loss (₹)</label><input id="sl" type="number" step="0.05" placeholder="Optional"></div><div><label class="label">Target (₹)</label><input id="target" type="number" step="0.05" placeholder="Optional"></div></div>
+ <label class="label">Estimated Charges (₹)</label><input id="charges" type="number" min="0" step="0.01" value="0">
+ <label class="label">Notes</label><input id="notes" placeholder="Setup / reason">
+ <button class="primary" onclick="addTrade()">Paper Trade Save करें</button>
+ <p class="note">अभी charges manually डालें। बाद के संस्करण में segment और Upstox के लागू शुल्क के अनुसार अनुमान जोड़ा जाएगा।</p>
+ </div>
+</section>
+<section id="history" class="tab"><div class="card"><h2>Trade History</h2><div id="historyList" class="empty">अभी कोई trade नहीं है।</div><button class="secondary" onclick="exportCSV()">CSV Export</button></div></section>
+<section id="fib" class="tab">
+ <div class="card"><h2>Fibonacci Calculator</h2><p class="note">Swing High और Swing Low डालें। यह calculator retracement के 3 मुख्य levels और Golden Zone दिखाता है। यह अभी अपने-आप market data से swing नहीं खोजता।</p>
+ <div class="row"><div><label class="label">Swing High</label><input id="high" type="number" step="0.01" placeholder="उदा. 25000"></div><div><label class="label">Swing Low</label><input id="low" type="number" step="0.01" placeholder="उदा. 24800"></div></div>
+ <label class="label">Direction</label><select id="direction"><option value="down">High से Low (Down move)</option><option value="up">Low से High (Up move)</option></select>
+ <button class="primary" onclick="calcFib()">Fibonacci Levels दिखाएँ</button><div id="fibResult"></div>
+ </div>
+</section>
+</main>
+<nav><button class="active" onclick="showTab('home',this)">Home</button><button onclick="showTab('trade',this)">Paper Trade</button><button onclick="showTab('history',this)">History</button><button onclick="showTab('fib',this)">Fibonacci</button></nav>
+<script>
+const KEY='myTradingAppTradesV1', START=200000;
+let trades=JSON.parse(localStorage.getItem(KEY)||'[]');
+function money(n){return '₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
+function pnlOf(t){if(t.exit===null)return 0;let d=t.exit-t.entry;if(t.side==='BUY PE'||t.side==='Equity Sell')d=-d;return d*t.qty-t.charges}
+function stats(){let closed=trades.filter(t=>t.exit!==null),p=closed.reduce((s,t)=>s+pnlOf(t),0),wins=closed.filter(t=>pnlOf(t)>0).length;document.getElementById('balance').textContent=money(START+p);let pe=document.getElementById('pnl');pe.textContent=money(p);pe.className='value '+(p>=0?'green':'red');document.getElementById('count').textContent=trades.length;document.getElementById('winrate').textContent=(closed.length?Math.round(wins/closed.length*100):0)+'%';renderHistory()}
+function addTrade(){let entry=Number(document.getElementById('entry').value),qty=Number(document.getElementById('qty').value),ex=document.getElementById('exit').value;if(!(entry>0&&qty>0)){alert('Entry price और quantity सही भरें।');return}trades.unshift({id:Date.now(),date:new Date().toLocaleString('en-IN'),instrument:document.getElementById('instrument').value,side:document.getElementById('side').value,qty,entry,exit:ex===''?null:Number(ex),sl:Number(document.getElementById('sl').value)||null,target:Number(document.getElementById('target').value)||null,charges:Number(document.getElementById('charges').value)||0,notes:document.getElementById('notes').value});localStorage.setItem(KEY,JSON.stringify(trades));['entry','exit','sl','target','notes'].forEach(x=>document.getElementById(x).value='');stats();showTab('history')}
+function renderHistory(){let el=document.getElementById('historyList');if(!trades.length){el.textContent='अभी कोई trade नहीं है।';el.className='empty';return}el.className='';el.innerHTML=trades.map(t=>{let p=t.exit===null?null:pnlOf(t);return `<div class="trade"><b>${t.instrument} • ${t.side}</b><div class="muted">${t.date} • Qty ${t.qty} • Entry ${money(t.entry)} • ${t.exit===null?'Open':'Exit '+money(t.exit)}</div><div class="${p===null?'':p>=0?'green':'red'}">${p===null?'Open Trade':'Net P&L '+money(p)}</div><div class="muted">${t.notes||''}</div></div>`}).join('')}
+function showTab(id,btn){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');else [...document.querySelectorAll('nav button')].find(x=>x.textContent.includes(id==='home'?'Home':id==='trade'?'Paper Trade':id==='history'?'History':'Fibonacci'))?.classList.add('active')}
+function calcFib(){let h=Number(document.getElementById('high').value),l=Number(document.getElementById('low').value),dir=document.getElementById('direction').value;if(!(h>l&&l>0)){alert('Swing High, Swing Low से बड़ा होना चाहिए।');return}let d=h-l,levels=dir==='down'?[['38.2%',h-d*.382],['50%',h-d*.5],['61.8%',h-d*.618]]:[['38.2%',l+d*.382],['50%',l+d*.5],['61.8%',l+d*.618]];document.getElementById('fibResult').innerHTML=levels.map(x=>`<div class="level"><b>${x[0]}</b><b>${x[1].toFixed(2)}</b></div>`).join('')+`<div class="zone"><b>Golden Zone</b><br>${Math.min(levels[1][1],levels[2][1]).toFixed(2)} – ${Math.max(levels[1][1],levels[2][1]).toFixed(2)}<div class="muted">50% से 61.8%</div></div>`}
+function exportCSV(){if(!trades.length){alert('Export करने के लिए trade नहीं है।');return}let rows=[['Date','Instrument','Side','Qty','Entry','Exit','SL','Target','Charges','Net P&L','Notes'],...trades.map(t=>[t.date,t.instrument,t.side,t.qty,t.entry,t.exit??'',t.sl??'',t.target??'',t.charges,t.exit===null?'':pnlOf(t),t.notes])];let csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='my-trading-history.csv';a.click();URL.revokeObjectURL(a.href)}
+stats();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
